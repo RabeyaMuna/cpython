@@ -17,7 +17,6 @@ jobs:
     name: Interpreter (Debug)
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,29 +39,27 @@ jobs:
 
     strategy:
       fail-fast: false
-      max-parallel: 4
       matrix:
         target:
-          - universal2-apple-darwin/clang
+          - x86_64-apple-darwin/clang
+          - aarch64-apple-darwin/clang
           - x86_64-unknown-linux-gnu/gcc
           - aarch64-unknown-linux-gnu/gcc
-
         debug:
           - true
           - false
-
         llvm:
           - 19
-
         include:
-          - target: universal2-apple-darwin/clang
-            architecture: universal2
+          - target: x86_64-apple-darwin/clang
+            architecture: x86_64
             runner: macos-15
-
+          - target: aarch64-apple-darwin/clang
+            architecture: aarch64
+            runner: macos-15
           - target: x86_64-unknown-linux-gnu/gcc
             architecture: x86_64
             runner: ubuntu-24.04
-
           - target: aarch64-unknown-linux-gnu/gcc
             architecture: aarch64
             runner: ubuntu-24.04-arm
@@ -76,7 +73,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      # PCbuild downloads LLVM automatically on Windows.
+      # PCbuild downloads LLVM automatically:
       - name: Windows
         if: runner.os == 'Windows'
         run: |
@@ -86,6 +83,7 @@ jobs:
       - name: macOS
         if: runner.os == 'macOS'
         run: |
+          brew update
           brew install llvm@${{ matrix.llvm }}
 
           export PATH="$(brew --prefix llvm@${{ matrix.llvm }})/bin:$PATH"
@@ -183,3 +181,4 @@ jobs:
       - name: Run tests without optimizations
         run: |
           PYTHON_UOPS_OPTIMIZE=0 ./python -m test --multiprocess 0 --timeout 4500 --verbose2 --verbose3
+
